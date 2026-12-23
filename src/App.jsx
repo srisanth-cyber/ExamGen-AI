@@ -78,8 +78,13 @@ function App() {
         throw new Error('Failed to load questions');
       }
 
-      const result = await response.json();
-      setQuestions(result.questions);
+    const result = await response.json();
+
+setQuestions(
+  Array.isArray(result.questions)
+    ? result.questions
+    : []
+);
     } catch (error) {
       console.error(error);
       alert('Could not load Question Bank.');
@@ -496,7 +501,7 @@ function App() {
             </div>
 
             <div className="form-card">
-              <h2>Saved Questions ({questions.length})</h2>
+             <h2>Saved Questions ({Array.isArray(questions) ? questions.length : 0})</h2>
 
               {questionLoading ? (
                 <p>Loading questions...</p>
