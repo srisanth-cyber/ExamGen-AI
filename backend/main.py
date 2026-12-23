@@ -1,9 +1,10 @@
 
 import sqlite3
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
 
 app = FastAPI(title="ExamGen AI Backend")
 
@@ -19,7 +20,6 @@ def get_db_connection():
 def create_table():
     conn = get_db_connection()
 
-    # Existing papers table
     conn.execute("""
         CREATE TABLE IF NOT EXISTS papers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,7 +37,6 @@ def create_table():
         )
     """)
 
-    # New Question Bank table
     conn.execute("""
         CREATE TABLE IF NOT EXISTS questions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -90,7 +89,9 @@ class PaperRequest(BaseModel):
     unit3: str
     unit4: str
     unit5: str
-    # Question Bank request model
+
+
+# Question request model
 class QuestionRequest(BaseModel):
     subject: str
     question: str
@@ -101,14 +102,21 @@ class QuestionRequest(BaseModel):
 # Save paper details
 @app.post("/generate-paper")
 def generate_paper(data: PaperRequest):
-
     conn = get_db_connection()
 
     cursor = conn.execute("""
         INSERT INTO papers (
-            subject, subject_code, college, marks,
-            difficulty, exam_name,
-            unit1, unit2, unit3, unit4, unit5
+            subject,
+            subject_code,
+            college,
+            marks,
+            difficulty,
+            exam_name,
+            unit1,
+            unit2,
+            unit3,
+            unit4,
+            unit5
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
@@ -131,7 +139,7 @@ def generate_paper(data: PaperRequest):
     conn.close()
 
     return {
-        "message": "Question paper details saved successfully!",
+        "message": "Question paper request received!",
         "paper_id": paper_id,
         "details": data.model_dump()
     }
@@ -140,7 +148,6 @@ def generate_paper(data: PaperRequest):
 # Get all saved papers
 @app.get("/papers")
 def get_papers():
-
     conn = get_db_connection()
 
     papers = conn.execute("""
@@ -154,15 +161,19 @@ def get_papers():
         "total_papers": len(papers),
         "papers": [dict(paper) for paper in papers]
     }
+
+
 # Add question to Question Bank
 @app.post("/questions")
 def add_question(data: QuestionRequest):
-
     conn = get_db_connection()
 
     cursor = conn.execute("""
         INSERT INTO questions (
-            subject, question, difficulty, unit
+            subject,
+            question,
+            difficulty,
+            unit
         )
         VALUES (?, ?, ?, ?)
     """, (
@@ -181,10 +192,11 @@ def add_question(data: QuestionRequest):
         "message": "Question added successfully!",
         "question_id": question_id
     }
-# Get all questions from Question Bank
+
+
+# Get all questions
 @app.get("/questions")
 def get_questions():
-
     conn = get_db_connection()
 
     questions = conn.execute("""
@@ -198,25 +210,64 @@ def get_questions():
         "total_questions": len(questions),
         "questions": [dict(question) for question in questions]
     }
-# Delete question from Question Bank
-@app.delete("/questions/{question_id}")
-def delete_question(question_id: int):
 
+
+# Update an existing question
+@app.put("/questions/{question_id}")
+def update_question(question_id: int, data: QuestionRequest):
     conn = get_db_connection()
 
-    cursor = conn.execute(
-        "DELETE FROM questions WHERE id = ?",
-        (question_id,)
-    )
+    cursor = conn.execute("""
+        UPDATE questions
+        SET subject = ?,
+            question = ?,
+            difficulty = ?,
+            unit = ?
+        WHERE id = ?
+    """, (
+        data.subject,
+        data.question,
+        data.difficulty,
+        data.unit,
+        question_id
+    ))
+
+    updated = cursor.rowcount
 
     conn.commit()
+    conn.close()
+
+    if updated == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Question not found"
+        )
+
+    return {
+        "message": "Question updated successfully!"
+    }
+
+
+# Delete a question
+@app.delete("/questions/{question_id}")
+def delete_question(question_id: int):
+    conn = get_db_connection()
+
+    cursor = conn.execute("""
+        DELETE FROM questions
+        WHERE id = ?
+    """, (question_id,))
+
     deleted = cursor.rowcount
+
+    conn.commit()
     conn.close()
 
     if deleted == 0:
-        return {
-            "message": "Question not found"
-        }
+        raise HTTPException(
+            status_code=404,
+            detail="Question not found"
+        )
 
     return {
         "message": "Question deleted successfully!"
