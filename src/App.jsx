@@ -305,7 +305,7 @@ function App() {
 
     try {
       const response = await fetch(
-        'https://examgen-ai-ascp.onrender.com/papers',
+         'https://examgen-ai-ascp.onrender.com/generate-paper',
         {
           method: 'POST',
           headers: {
