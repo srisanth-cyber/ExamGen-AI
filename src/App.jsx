@@ -50,7 +50,7 @@ function App() {
     setHistoryLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/papers');
+      const response = await fetch('https://examgen-ai-ascp.onrender.com/papers');
 
       if (!response.ok) {
         throw new Error('Failed to load papers');
@@ -72,7 +72,7 @@ function App() {
     setQuestionLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/questions');
+      const response = await fetch('https://examgen-ai-ascp.onrender.com/papers');
 
       if (!response.ok) {
         throw new Error('Failed to load questions');
@@ -98,7 +98,7 @@ function App() {
     setSavingQuestion(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/questions', {
+     const response = await fetch('https://examgen-ai-ascp.onrender.com/questions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -160,7 +160,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/questions/${editingQuestionId}`,
+       `https://examgen-ai-ascp.onrender.com/questions/${editingQuestionId}`,
         {
           method: 'PUT',
           headers: {
@@ -202,7 +202,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/questions/${id}`,
+        `https://examgen-ai-ascp.onrender.com/questions/${id}`,
         {
           method: 'DELETE'
         }
@@ -305,7 +305,7 @@ function App() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/generate-paper',
+        'https://examgen-ai-ascp.onrender.com/papers',
         {
           method: 'POST',
           headers: {
